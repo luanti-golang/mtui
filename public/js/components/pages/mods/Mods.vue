@@ -43,7 +43,7 @@ export default {
 		try {
 			const list = await get_vcs_packages();
 			this.vcs_packages = (list || []).filter(p => p.repo && p.name);
-		} catch (e) {
+		} catch {
 			// autocomplete is optional
 		}
 	},
