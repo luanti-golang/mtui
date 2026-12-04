@@ -8,7 +8,7 @@ require (
 	github.com/Code-Hex/go-generics-cache v1.5.1
 	github.com/HimbeerserverDE/srp v0.0.0
 	github.com/dchest/captcha v1.1.0
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/golang-migrate/migrate/v4 v4.20.1
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/mux v1.8.1
