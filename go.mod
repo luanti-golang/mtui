@@ -18,7 +18,7 @@ require (
 	github.com/luanti-golang/mapparser v1.0.6
 	github.com/luanti-golang/mtdb v1.1.57
 	github.com/mattn/go-sqlite3 v1.14.53
-	github.com/modelcontextprotocol/go-sdk v1.8.0
+	github.com/modelcontextprotocol/go-sdk v1.9.0
 	github.com/oschwald/geoip2-golang v1.13.0
 	github.com/sirupsen/logrus v1.10.2
 	github.com/stretchr/testify v1.12.1
