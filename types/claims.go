@@ -7,6 +7,8 @@ type Claims struct {
 	Username   string   `json:"username"`
 	Privileges []string `json:"privileges"`
 	ApiToken   bool     `json:"api_token"`
+	// set on single-purpose tokens (e.g. "loginadmin"), which are never a session
+	Purpose string `json:"purpose,omitempty"`
 }
 
 func (c *Claims) HasPriv(priv string) bool {

@@ -24,6 +24,8 @@ type Config struct {
 	GeoIPAPI               string
 	WASMLuantiHost       string
 	ProvisionGame          string
+	AdminUser              string
+	AdminPassword          string
 }
 
 func NewConfig(world_dir string) *Config {
@@ -45,5 +47,7 @@ func NewConfig(world_dir string) *Config {
 		GeoIPAPI:               os.Getenv("GEOIP_API"),
 		WASMLuantiHost:       os.Getenv("WASM_MINETEST_HOST"),
 		ProvisionGame:          os.Getenv("PROVISION_GAME"),
+		AdminUser:              os.Getenv("ADMIN_USER"),
+		AdminPassword:          os.Getenv("ADMIN_PASSWORD"),
 	}
 }

@@ -133,6 +133,14 @@ func Create(cfg *types.Config) (*App, error) {
 		cfg.APIKey = apiKey.Value
 	}
 
+	// provision the initial admin, before anyone can use the onboarding
+	if cfg.AdminUser != "" {
+		err = app.ProvisionAdmin(cfg.AdminUser, cfg.AdminPassword)
+		if err != nil {
+			return nil, fmt.Errorf("could not provision admin '%s': %v", cfg.AdminUser, err)
+		}
+	}
+
 	// (re-)install mtui mod if specified
 	if cfg.InstallMtuiMod {
 		_, err := app.CreateMTUIMod()

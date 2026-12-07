@@ -124,6 +124,11 @@ func (api *Api) parseClaims(token_string string) (*types.Claims, error) {
 		return nil, errors.New("internal error")
 	}
 
+	if claims.Purpose != "" || claims.Username == "" {
+		// signed with the same key, but not a session (e.g. an admin-login token)
+		return nil, err_unauthorized
+	}
+
 	if api.app.IsFeatureEnabled(types.FEATURE_XBAN) {
 		// query xban db
 		xban, err := api.app.GetOfflineXBanEntry(claims.Username)
