@@ -17,7 +17,7 @@
     "codemirror": "^5.65.15",
     "dompurify": "^3.5.1",
     "marked": "^18.0.0",
-    "vue": "^3.5.45",
+    "vue": "^3.5.47",
     "vue-router": "^5.5.0"
   },
   "devDependencies": {
