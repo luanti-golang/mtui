@@ -84,7 +84,7 @@ func (api *Api) handleProxyConnection(conn *websocket.Conn) error {
 			host = "mtui_engine"
 		}
 
-		err = forwardData(conn, host, 30000)
+		err = forwardData(conn, host, int64(api.app.Config.WASMLuantiPort))
 	} else {
 		return fmt.Errorf("unsupported command: '%s'", data)
 	}

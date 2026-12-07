@@ -1,9 +1,23 @@
 package types
 
 import (
+	"fmt"
 	"os"
+	"strconv"
 	"strings"
 )
+
+func getIntOrDefault(name string, def int) int {
+	v := os.Getenv(name)
+	if v == "" {
+		return def
+	}
+	i, err := strconv.ParseInt(v, 10, 64)
+	if err != nil {
+		panic(fmt.Errorf("invalid value for '%s': %v", name, err))
+	}
+	return int(i)
+}
 
 // env provided configuration flags
 type Config struct {
@@ -19,10 +33,11 @@ type Config struct {
 	LogRetention           string
 	LogStreamURL           string
 	LogStreamAuthorization string
-	LuantiConfig         string
+	LuantiConfig           string
 	TailEngineLogfile      string
 	GeoIPAPI               string
-	WASMLuantiHost       string
+	WASMLuantiHost         string
+	WASMLuantiPort         int
 	ProvisionGame          string
 	AdminUser              string
 	AdminPassword          string
@@ -42,10 +57,11 @@ func NewConfig(world_dir string) *Config {
 		LogRetention:           os.Getenv("LOG_RETENTION"),
 		LogStreamURL:           os.Getenv("LOG_STREAM_URL"),
 		LogStreamAuthorization: os.Getenv("LOG_STREAM_AUTHORIZATION"),
-		LuantiConfig:         os.Getenv("MINETEST_CONFIG"),
+		LuantiConfig:           os.Getenv("MINETEST_CONFIG"),
 		TailEngineLogfile:      os.Getenv("TAIL_ENGINE_LOGFILE"),
 		GeoIPAPI:               os.Getenv("GEOIP_API"),
-		WASMLuantiHost:       os.Getenv("WASM_MINETEST_HOST"),
+		WASMLuantiHost:         os.Getenv("WASM_MINETEST_HOST"),
+		WASMLuantiPort:         getIntOrDefault("WASM_MINETEST_PORT", 30000),
 		ProvisionGame:          os.Getenv("PROVISION_GAME"),
 		AdminUser:              os.Getenv("ADMIN_USER"),
 		AdminPassword:          os.Getenv("ADMIN_PASSWORD"),
