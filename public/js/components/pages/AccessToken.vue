@@ -112,5 +112,23 @@ export default {
               <pre>
   curl -H "Authorization: Bearer ${TOKEN}" --data '{"code":"return core.features"}' {{base_url}}api/bridge/lua
               </pre>
+
+              <h4>MCP server</h4>
+
+              <p>
+                  Streamable HTTP endpoint for AI assistants, the available tools depend on the privileges of the token.
+              </p>
+
+              <h5 class="text-muted">URL</h5>
+
+              <pre>
+  {{base_url}}api/mcp
+              </pre>
+
+              <h5 class="text-muted">Add to Claude Code</h5>
+
+              <pre>
+  claude mcp add --transport http mtui {{base_url}}api/mcp --header "Authorization: Bearer ${TOKEN}"
+              </pre>
           </default-layout>
 </template>
