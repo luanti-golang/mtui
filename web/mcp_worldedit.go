@@ -176,10 +176,8 @@ func escapeInvalidUTF8(data []byte) string {
 	return sb.String()
 }
 
-// lua helpers shared by the worldedit tools, the body runs in a function and
-// returns a table or raises an error (with level 0) that is returned as { error = msg }
-const worldeditLuaTemplate = `
-local ok, res = pcall(function()
+// lua helpers shared by the worldedit tools, prepended to the body of each call (see luaCall)
+const worldeditLuaPrelude = `
 	if type(worldedit) ~= "table" or not minetest.get_modpath("worldedit") then
 		error("the worldedit mod is not installed", 0)
 	end
@@ -205,35 +203,11 @@ local ok, res = pcall(function()
 		end
 		end
 	end
-
-	%s
-end)
-if not ok then
-	return { error = tostring(res) }
-end
-return res
 `
 
 // worldeditLua runs the body in the engine and decodes the result into out
 func (api *Api) worldeditLua(body string, out any) error {
-	res, err := api.executeLuaResultTimeout(fmt.Sprintf(worldeditLuaTemplate, body), worldeditLuaTimeout)
-	if err != nil {
-		return err
-	}
-	raw, _ := res.(json.RawMessage)
-	if len(raw) == 0 {
-		return errors.New("empty response from the engine")
-	}
-	e := struct {
-		Error string `json:"error"`
-	}{}
-	if json.Unmarshal(raw, &e) == nil && e.Error != "" {
-		return errors.New(e.Error)
-	}
-	if err := json.Unmarshal(raw, out); err != nil {
-		return fmt.Errorf("unexpected response from the engine: %v", err)
-	}
-	return nil
+	return api.luaCall(worldeditLuaPrelude+body, worldeditLuaTimeout, out)
 }
 
 // tool inputs

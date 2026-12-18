@@ -102,6 +102,7 @@ func (api *Api) newMCPServer(claims *types.Claims) *mcp.Server {
 	api.registerMCPTools(s, claims)
 	api.registerMCPWriteTools(s, claims)
 	api.registerMCPWorldeditTools(s, claims)
+	api.registerMCPPointedTools(s, claims)
 	return s
 }
 
@@ -138,6 +139,41 @@ func (api *Api) MCPHandler() http.Handler {
 }
 
 // helpers
+
+// wraps the body of a luaCall: it runs in a function and returns a table,
+// an error raised with level 0 is returned as { error = msg }
+const mcpLuaTemplate = `
+local ok, res = pcall(function()
+%s
+end)
+if not ok then
+	return { error = tostring(res) }
+end
+return res
+`
+
+// luaCall runs the body in the engine and decodes the returned table into out,
+// errors raised in the body are returned as go errors
+func (api *Api) luaCall(body string, timeout time.Duration, out any) error {
+	res, err := api.executeLuaResultTimeout(fmt.Sprintf(mcpLuaTemplate, body), timeout)
+	if err != nil {
+		return err
+	}
+	raw, _ := res.(json.RawMessage)
+	if len(raw) == 0 {
+		return errors.New("empty response from the engine")
+	}
+	e := struct {
+		Error string `json:"error"`
+	}{}
+	if json.Unmarshal(raw, &e) == nil && e.Error != "" {
+		return errors.New(e.Error)
+	}
+	if err := json.Unmarshal(raw, out); err != nil {
+		return fmt.Errorf("unexpected response from the engine: %v", err)
+	}
+	return nil
+}
 
 func clampLimit(v, def, max int) int {
 	if v <= 0 {
