@@ -1,4 +1,4 @@
-FROM node:26.14.0 as bundle-builder
+FROM node:26.15.0 as bundle-builder
 COPY public /public
 WORKDIR /public
 RUN npm ci && npm run build
