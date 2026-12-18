@@ -42,8 +42,8 @@ github.com/luanti-golang/mtdb v1.1.57 h1:MSOEJuh460CF7X8KlcqoFe0Tmd16iL+KVAOyi2T
 github.com/luanti-golang/mtdb v1.1.57/go.mod h1:2txuobE6Y3jeccHTCQW7K8dm/kCLfh0IrS2t/l4HxrE=
 github.com/luanti-golang/types v1.0.8 h1:NQpRglDgov4MXkFf2gzF6WQzUFQiGzou/9vNq+KGqUI=
 github.com/luanti-golang/types v1.0.8/go.mod h1:BpAmmRPIdas4nh2Ej4xKVDhQ/a0622jKdrrrAvRM7/4=
-github.com/mattn/go-sqlite3 v1.14.53 h1:mnTM0owzUMrKuLo+0w51NUiB0ir2Fo7kFXlPt/l3BGs=
-github.com/mattn/go-sqlite3 v1.14.53/go.mod h1:6JTjA44L93a0QCyJef5YvlPoKXntQPjzWv5gtm9sB6w=
+github.com/mattn/go-sqlite3 v1.14.55 h1:U2ipyCnQu8LPVzG8ukhA10DbSje3G/Dr9NOV4oGd31g=
+github.com/mattn/go-sqlite3 v1.14.55/go.mod h1:6JTjA44L93a0QCyJef5YvlPoKXntQPjzWv5gtm9sB6w=
 github.com/modelcontextprotocol/go-sdk v1.9.0 h1:XVjBrIMg82x7ff2bqwSPgRThLp4TC1lGTX74Ofaie1g=
 github.com/modelcontextprotocol/go-sdk v1.9.0/go.mod h1:dL7u98E/zjJTGzEq+j30jQ8K2k1mb6LeAH4inEcSGts=
 github.com/oschwald/geoip2-golang v1.13.0 h1:Q44/Ldc703pasJeP5V9+aFSZFmBN7DKHbNsSFzQATJI=
