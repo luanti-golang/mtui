@@ -129,9 +129,14 @@ func (a *Api) unbanPlayer(claims *types.Claims, playername string) (any, error) 
 
 // executeLuaResult runs the code in the engine and returns the result or the lua error
 func (a *Api) executeLuaResult(code string) (any, error) {
+	return a.executeLuaResultTimeout(code, time.Second*5)
+}
+
+// executeLuaResultTimeout is executeLuaResult with a custom timeout
+func (a *Api) executeLuaResultTimeout(code string, timeout time.Duration) (any, error) {
 	req := &command.LuaRequest{Code: code}
 	resp := &command.LuaResponse{}
-	err := a.app.Bridge.ExecuteCommand(command.COMMAND_LUA, req, resp, time.Second*5)
+	err := a.app.Bridge.ExecuteCommand(command.COMMAND_LUA, req, resp, timeout)
 	if err != nil {
 		return nil, err
 	}

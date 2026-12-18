@@ -71,6 +71,10 @@ func addMCPTool[In any](api *Api, s *mcp.Server, claims *types.Claims, g mcpGuar
 		if err != nil {
 			return nil, nil, err
 		}
+		if res, ok := out.(*mcp.CallToolResult); ok {
+			// prepared result, pass through unchanged
+			return res, nil, nil
+		}
 		data, err := json.Marshal(out)
 		if err != nil {
 			return nil, nil, fmt.Errorf("marshal result: %w", err)
@@ -97,6 +101,7 @@ func (api *Api) newMCPServer(claims *types.Claims) *mcp.Server {
 
 	api.registerMCPTools(s, claims)
 	api.registerMCPWriteTools(s, claims)
+	api.registerMCPWorldeditTools(s, claims)
 	return s
 }
 
