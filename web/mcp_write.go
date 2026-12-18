@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"mtui/luanticonfig"
@@ -119,6 +120,10 @@ type mcpSetSettingInput struct {
 
 type mcpSettingKeyInput struct {
 	Key string `json:"key" jsonschema:"setting key"`
+}
+
+type mcpLuaInput struct {
+	Code string `json:"code" jsonschema:"lua code, executed as a function body: use 'return' to get a value back"`
 }
 
 type mcpChatcommandInput struct {
@@ -312,5 +317,32 @@ func (api *Api) registerMCPWriteTools(s *mcp.Server, claims *types.Claims) {
 			return nil, errors.New("empty command")
 		}
 		return api.executeChatcommand(c, cmd, nil)
+	})
+
+	addMCPTool(api, s, claims, mcpGuard{Priv: types.PRIV_SERVER, Feature: types.FEATURE_LUASHELL}, &mcp.Tool{
+		Name: "execute_lua",
+		Description: "Executes lua code in the running game server (like the '//lua' chat command), with full access to the mod api. " +
+			"The code runs as a function body, the value of a 'return' statement is returned as JSON (tables, strings, numbers, booleans; " +
+			"functions and userdata can't be returned). Runs on the server's main thread: code that blocks or loops forever hangs the server. " +
+			"Times out after 5 seconds, the code may still have run then.",
+		Annotations: mcpWrite(true, false, false),
+	}, func(ctx context.Context, c *types.Claims, in mcpLuaInput) (any, error) {
+		if strings.TrimSpace(in.Code) == "" {
+			return nil, errors.New("empty code")
+		}
+		api.app.CreateUILogEntry(&types.Log{
+			Username: c.Username,
+			Event:    "lua",
+			Message:  fmt.Sprintf("User '%s' executes the lua-code over mcp: '%s'", c.Username, in.Code),
+		}, nil)
+		res, err := api.executeLuaResult(in.Code)
+		if err != nil {
+			return nil, err
+		}
+		if raw, ok := res.(json.RawMessage); !ok || len(raw) == 0 {
+			// nothing returned
+			return json.RawMessage("null"), nil
+		}
+		return res, nil
 	})
 }
