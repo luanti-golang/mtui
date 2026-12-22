@@ -29,14 +29,15 @@ export default {
         expiry: "clear_token",
         selected_privs: "clear_token",
     },
+    computed: {
+        all_selected: function() {
+            return this.privs.length > 0 && this.selected_privs.length == this.privs.length;
+        }
+    },
     methods: {
         format_duration,
-        check_priv: function(priv, enabled) {
-            if (enabled) {
-                this.selected_privs.push(priv);
-            } else {
-                this.selected_privs = this.selected_privs.filter(p => p != priv);
-            }
+        toggle_all_privs: function() {
+            this.selected_privs = this.all_selected ? [] : [...this.privs];
         },
         clear_token: function() {
             this.token = "";
@@ -72,9 +73,21 @@ export default {
                       <tr>
                           <td>Privileges</td>
                           <td>
-                              <div class="form-check" v-for="priv in privs">
-                                  <input class="form-check-input" type="checkbox" v-on:change="e => check_priv(priv, e.target.checked)">
-                                  <label class="form-check-label">
+                              <button type="button" class="btn btn-sm btn-outline-warning mb-2" v-on:click="toggle_all_privs">
+                                  <i class="fa fa-triangle-exclamation"></i>
+                                  {{all_selected ? "Clear all" : "All privs"}}
+                              </button>
+                              <div class="alert alert-warning" v-if="all_selected">
+                                  <i class="fa fa-triangle-exclamation"></i>
+                                  <b>This token will have all of your current privileges.</b>
+                                  Anyone who has it can act as you through the API until it expires.
+                                  It can't be revoked individually, and removing privileges from your
+                                  account does not affect it. Only select what you need and
+                                  choose a short expiration.
+                              </div>
+                              <div class="form-check" v-for="priv in privs" :key="priv">
+                                  <input class="form-check-input" type="checkbox" :id="'priv-' + priv" :value="priv" v-model="selected_privs">
+                                  <label class="form-check-label" :for="'priv-' + priv">
                                       {{priv}}
                                   </label>
                               </div>
