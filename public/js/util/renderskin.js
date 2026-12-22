@@ -1,9 +1,15 @@
 
-// converts a raw skin url to a properly rendered data-url
-export default function(src) {
-    return new Promise(resolve => {
-        let img = new Image();
+// converts a raw skin image (blob) to a properly rendered data-url
+export default function(blob) {
+    return new Promise((resolve, reject) => {
+        const src = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onerror = function() {
+            URL.revokeObjectURL(src);
+            reject(new Error("The skin is not a valid image"));
+        };
         img.onload = function() {
+            URL.revokeObjectURL(src);
             const canvas = document.createElement("canvas");
             const ctx = canvas.getContext("2d");
             canvas.width = 16;
