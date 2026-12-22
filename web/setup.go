@@ -90,9 +90,9 @@ func Setup(a *app.App) error {
 	apir.HandleFunc("/areas", api.Feature(types.PRIV_AREAS, api.Secure(api.GetAreas))).Methods(http.MethodGet)
 	apir.HandleFunc("/areas/{playername}", api.Feature(types.PRIV_AREAS, api.Secure(api.GetOwnedAreas))).Methods(http.MethodGet)
 
-	apir.HandleFunc("/skin/{id}", api.Feature(types.FEATURE_SKINSDB, api.Secure(api.GetSkin))).Methods(http.MethodGet)
-	apir.HandleFunc("/skin/{id}", api.Feature(types.FEATURE_SKINSDB, api.Secure(api.SetSkin))).Methods(http.MethodPost)
-	apir.HandleFunc("/skin/{id}", api.Feature(types.FEATURE_SKINSDB, api.Secure(api.RemoveSkin))).Methods(http.MethodDelete)
+	apir.HandleFunc("/skin/{id}", api.Feature(types.FEATURE_SKINSDB, api.SecurePriv(types.PRIV_INTERACT, api.GetSkin))).Methods(http.MethodGet)
+	apir.HandleFunc("/skin/{id}", api.Feature(types.FEATURE_SKINSDB, api.SecurePriv(types.PRIV_INTERACT, api.SetSkin))).Methods(http.MethodPost)
+	apir.HandleFunc("/skin/{id}", api.Feature(types.FEATURE_SKINSDB, api.SecurePriv(types.PRIV_INTERACT, api.RemoveSkin))).Methods(http.MethodDelete)
 
 	chapi := apir.PathPrefix("/chat").Subrouter()
 	chapi.Use(SecureHandler(api.FeatureCheck("chat"), api.PrivCheck("shout")))

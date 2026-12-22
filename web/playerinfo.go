@@ -3,12 +3,10 @@ package web
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"mtui/public"
 	"mtui/types"
 	"net/http"
 	"os"
-	"path"
 	"strconv"
 
 	"github.com/gorilla/mux"
@@ -192,15 +190,12 @@ func (a *Api) GetPlayerSkin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if entry != nil && entry.Value != nil {
-		skin_path := path.Join(a.app.WorldDir, "worldmods", "skinsdb", "textures", fmt.Sprintf("%s.png", entry.Value))
-		fi, _ := os.Stat(skin_path)
-		if fi != nil {
-			// file exists, read contents
-			skin, err = os.ReadFile(skin_path)
-			if err != nil {
-				SendError(w, 500, err)
-				return
-			}
+		custom_skin, err := readSelectedSkin(a.app.WorldDir, playername, string(entry.Value))
+		if err == nil {
+			skin = custom_skin
+		} else if !errors.Is(err, os.ErrNotExist) {
+			SendError(w, 500, err)
+			return
 		}
 	}
 
