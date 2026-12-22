@@ -109,7 +109,7 @@ func TestSkinUploadInvalid(t *testing.T) {
 		"html":            {"1", []byte("<html></html>"), http.StatusBadRequest},
 		"truncated png":   {"1", skin[:len(skin)-20], http.StatusBadRequest},
 		"dimensions":      {"1", createPNG(t, 32, 32), http.StatusBadRequest},
-		"too large":       {"1", append(bytes.Clone(skin), make([]byte, 1024*10)...), http.StatusRequestEntityTooLarge},
+		"too large":       {"1", append(bytes.Clone(skin), make([]byte, 1024*20)...), http.StatusRequestEntityTooLarge},
 	} {
 		t.Run(name, func(t *testing.T) {
 			// the wrapped reader hides the size: no content-length available

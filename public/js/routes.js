@@ -11,6 +11,7 @@ import Mail from './components/pages/mail/Mail.vue';
 import MailRead from './components/pages/mail/MailRead.vue';
 import Compose from './components/pages/mail/Compose.vue';
 import Skin from './components/pages/Skin.vue';
+import SkinEdit from './components/pages/SkinEdit.vue';
 import Features from './components/pages/administration/Features.vue';
 import Mediaserver from './components/pages/Mediaserver.vue';
 import Log from './components/pages/Log.vue';
@@ -105,6 +106,9 @@ export default [{
 	meta: { requiredPriv: "interact" }
 }, {
 	path: "/skin", component: Skin,
+	meta: { requiredPriv: "interact" }
+}, {
+	path: "/skin/:id/edit", component: SkinEdit,
 	meta: { requiredPriv: "interact" }
 }, {
 	path: "/minetest-config", component: LuantiConfig,

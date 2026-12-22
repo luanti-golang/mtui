@@ -18,7 +18,8 @@ import (
 )
 
 const (
-	maxSkinSize  = 1024 * 10
+	// an uncompressed 64x64 rgba image needs a bit more than 16 kB
+	maxSkinSize  = 1024 * 20
 	maxSkinSlots = 6
 )
 

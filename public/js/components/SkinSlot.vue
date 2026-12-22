@@ -105,7 +105,11 @@ export default {
               :disabled="busy"
               v-on:change="upload"
           />
-          <div class="form-text">PNG, 64x32 or 64x64, max. 10 kB</div>
+          <div class="form-text">PNG, 64x32 or 64x64, max. 20 kB</div>
+          <router-link class="btn btn-primary mt-2 me-2" :to="`/skin/${skin_id}/edit`" v-if="!busy && !load_error">
+              <i class="fa" :class="occupied ? 'fa-pencil' : 'fa-plus'"></i>
+              {{occupied ? "Edit" : "Create"}}
+          </router-link>
           <button type="button" class="btn btn-warning mt-2" :disabled="busy" v-on:click="remove" v-if="occupied">
               <i class="fa fa-trash"></i>
               Remove

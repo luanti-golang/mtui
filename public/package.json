@@ -5,6 +5,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --test",
     "eslint": "eslint js/",
     "eslint-fix": "eslint --fix js/"
   },
