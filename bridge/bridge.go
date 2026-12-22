@@ -25,13 +25,31 @@ func New() *Bridge {
 
 var ErrTimeout = errors.New("timeout")
 
+// enqueue adds the command to the send-queue without ever blocking.
+// If the queue is full (remote side offline) the oldest commands are dropped
+func (b *Bridge) enqueue(cmd *CommandRequest) {
+	for {
+		select {
+		case b.tx_cmds <- cmd:
+			return
+		default:
+		}
+
+		// queue full, drop the oldest command (if it wasn't drained in the meantime) and retry
+		select {
+		case <-b.tx_cmds:
+		default:
+		}
+	}
+}
+
 // one-way command, no response
 func (b *Bridge) SendCommand(t CommandType, obj any) error {
 	data, err := json.Marshal(obj)
 	if err != nil {
 		return err
 	}
-	b.tx_cmds <- &CommandRequest{Type: t, Data: data}
+	b.enqueue(&CommandRequest{Type: t, Data: data})
 	return nil
 }
 
@@ -47,15 +65,7 @@ func (b *Bridge) ExecuteCommand(t CommandType, obj any, resp any, timeout time.D
 	}
 	tx_cmd := &CommandRequest{Type: t, Data: data, ID: &id}
 
-	select {
-	case b.tx_cmds <- tx_cmd:
-	default:
-		// channel full, remove a few and insert command again
-		for i := 0; i < 10; i++ {
-			<-b.tx_cmds
-		}
-		b.tx_cmds <- tx_cmd
-	}
+	b.enqueue(tx_cmd)
 
 	c := b.AddHandler(t)
 	then := time.Now().Add(timeout)

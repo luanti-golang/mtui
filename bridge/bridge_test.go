@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"mtui/bridge"
 	"net/http/httptest"
+	"sync"
 	"testing"
 	"time"
 
@@ -29,6 +30,63 @@ func TestBridgeSendCommand(t *testing.T) {
 	assert.NotNil(t, cmds)
 	assert.Equal(t, 1, len(cmds))
 	assert.Equal(t, TestCommand, cmds[0].Type)
+}
+
+// the remote side is offline: sending must not block and the newest commands are kept
+func TestBridgeQueueFull(t *testing.T) {
+	const queue_size = 1000
+	const senders = 10
+	b := bridge.New()
+
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+
+		// fill up the queue
+		for i := 0; i < queue_size; i++ {
+			assert.NoError(t, b.SendCommand(TestCommand, "old"))
+		}
+
+		// concurrent senders on the full queue
+		wg := sync.WaitGroup{}
+		for i := 0; i < senders; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				assert.NoError(t, b.SendCommand(TestCommand, "new"))
+			}()
+		}
+		wg.Wait()
+
+		assert.Equal(t, bridge.ErrTimeout, b.ExecuteCommand(TestCommand, "execute", nil, 10*time.Millisecond))
+	}()
+
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("sending blocked on a full queue")
+	}
+
+	// remote side is back online, fetch everything
+	counts := map[string]int{}
+	total := 0
+	last := ""
+	for total < queue_size {
+		w := httptest.NewRecorder()
+		b.HandleGet(w, httptest.NewRequest("GET", "http://", nil))
+		var cmds []*bridge.CommandRequest
+		assert.NoError(t, json.NewDecoder(w.Body).Decode(&cmds))
+		if len(cmds) == 0 {
+			break
+		}
+		for _, cmd := range cmds {
+			assert.NoError(t, json.Unmarshal(cmd.Data, &last))
+			counts[last]++
+			total++
+		}
+	}
+	assert.Equal(t, "execute", last)
+	assert.Equal(t, map[string]int{"old": queue_size - senders - 1, "new": senders, "execute": 1}, counts)
 }
 
 func TestBridgeReceiveCommand(t *testing.T) {
