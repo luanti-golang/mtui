@@ -1,6 +1,7 @@
 <script>
 import format_duration from "../../util/format_duration.js";
 import { get_privs } from "../../service/login.js";
+import { has_feature } from "../../service/features.js";
 import { generate_token } from "../../api/token.js";
 
 import DefaultLayout from "../layouts/DefaultLayout.vue";
@@ -36,6 +37,7 @@ export default {
     },
     methods: {
         format_duration,
+        has_feature,
         toggle_all_privs: function() {
             this.selected_privs = this.all_selected ? [] : [...this.privs];
         },
@@ -126,22 +128,24 @@ export default {
   curl -H "Authorization: Bearer ${TOKEN}" --data '{"code":"return core.features"}' {{base_url}}api/bridge/lua
               </pre>
 
-              <h4>MCP server</h4>
+              <template v-if="has_feature('mcp')">
+                  <h4>MCP server</h4>
 
-              <p>
-                  Streamable HTTP endpoint for AI assistants, the available tools depend on the privileges of the token.
-              </p>
+                  <p>
+                      Streamable HTTP endpoint for AI assistants, the available tools depend on the privileges of the token.
+                  </p>
 
-              <h5 class="text-muted">URL</h5>
+                  <h5 class="text-muted">URL</h5>
 
-              <pre>
+                  <pre>
   {{base_url}}api/mcp
-              </pre>
+                  </pre>
 
-              <h5 class="text-muted">Add to Claude Code</h5>
+                  <h5 class="text-muted">Add to Claude Code</h5>
 
-              <pre>
+                  <pre>
   claude mcp add --transport http mtui {{base_url}}api/mcp --header "Authorization: Bearer ${TOKEN}"
-              </pre>
+                  </pre>
+              </template>
           </default-layout>
 </template>

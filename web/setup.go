@@ -52,7 +52,7 @@ func Setup(a *app.App) error {
 	apir := r.PathPrefix("/api").Subrouter()
 	apir.HandleFunc("/healthcheck", api.HealthCheck)
 
-	// model context protocol endpoint (api-feature and bearer token required)
+	// model context protocol endpoint (api- and mcp-feature and bearer token required)
 	apir.Handle("/mcp", api.MCPHandler())
 
 	apir.HandleFunc("/features", api.GetFeatures).Methods(http.MethodGet)

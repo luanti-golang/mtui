@@ -18,6 +18,7 @@ const (
 	FEATURE_ATM             FeatureName = "atm"
 	FEATURE_LUANTI_WEB    FeatureName = "minetest_web"
 	FEATURE_MAPCLEANER    FeatureName = "mapcleaner"
+	FEATURE_MCP             FeatureName = "mcp"
 )
 
 type Feature struct {

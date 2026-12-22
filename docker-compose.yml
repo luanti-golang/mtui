@@ -29,7 +29,7 @@ services:
    SERVER_NAME: "dev-server"
    MINETEST_CONFIG: "/world/minetest.conf"
    WASM_MINETEST_HOST: "luanti"
-   ENABLE_FEATURES: "api,shell,luashell,minetest_config,modmanagement,signup,chat,minetest_web"
+   ENABLE_FEATURES: "api,mcp,shell,luashell,minetest_config,modmanagement,signup,chat,minetest_web"
    PROVISION_GAME: "https://github.com/luanti-org/minetest_game"
    INSTALL_MTUI_MOD: "true"
    TAIL_ENGINE_LOGFILE: "/world/debug.txt"

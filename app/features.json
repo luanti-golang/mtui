@@ -8,6 +8,10 @@
         "name": "api",
         "description": "Enables api-keys and access with tokens"
     },{
+        "name": "mcp",
+        "description": "MCP server endpoint for AI assistants (requires the 'api' feature)",
+        "experimental": true
+    },{
         "name": "mesecons",
         "description": "Mesecons control integration",
         "mods": ["mtui", "mesecons_switch", "mesecons_button", "mesecons_lightstone"],

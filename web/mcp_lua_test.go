@@ -14,6 +14,7 @@ import (
 func TestMCPExecuteLua(t *testing.T) {
 	api, app := CreateTestApi(t)
 	assert.NoError(t, app.Repos.FeatureRepository.Set(&types.Feature{Name: types.FEATURE_API, Enabled: true}))
+	assert.NoError(t, app.Repos.FeatureRepository.Set(&types.Feature{Name: types.FEATURE_MCP, Enabled: true}))
 
 	engine := &fakeEngine{}
 	engine.set(func(code string) *command.LuaResponse { return luaResult(nil) })

@@ -124,7 +124,7 @@ func (api *Api) MCPHandler() http.Handler {
 		return ti, nil
 	}
 
-	h := mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server {
+	var h http.Handler = mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server {
 		ti := mcpauth.TokenInfoFromContext(r.Context())
 		if ti == nil {
 			return nil
@@ -135,7 +135,10 @@ func (api *Api) MCPHandler() http.Handler {
 		SessionTimeout: 30 * time.Minute,
 	})
 
-	return api.Feature(types.FEATURE_API, mcpauth.RequireBearerToken(verifier, nil)(h).ServeHTTP)
+	h = mcpauth.RequireBearerToken(verifier, nil)(h)
+
+	// checked on every request, disabling a feature also blocks open sessions
+	return api.Feature(types.FEATURE_API, api.Feature(types.FEATURE_MCP, h.ServeHTTP))
 }
 
 // helpers

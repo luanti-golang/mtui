@@ -58,6 +58,13 @@ func TestMCP(t *testing.T) {
 
 	assert.NoError(t, app.Repos.FeatureRepository.Set(&types.Feature{Name: types.FEATURE_API, Enabled: true}))
 
+	// mcp feature disabled: endpoint not available
+	resp, err = http.Post(srv.URL, "application/json", strings.NewReader("{}"))
+	assert.NoError(t, err)
+	assert.Equal(t, 500, resp.StatusCode)
+
+	assert.NoError(t, app.Repos.FeatureRepository.Set(&types.Feature{Name: types.FEATURE_MCP, Enabled: true}))
+
 	// no token
 	resp, err = http.Post(srv.URL, "application/json", strings.NewReader("{}"))
 	assert.NoError(t, err)
@@ -149,7 +156,7 @@ func TestMCPWriteTools(t *testing.T) {
 	for _, priv := range []string{"shout", "ban", "server"} {
 		assert.NoError(t, app.DBContext.Privs.Create(&authdb.PrivilegeEntry{ID: *auth_entry.ID, Privilege: priv}))
 	}
-	for _, f := range []types.FeatureName{types.FEATURE_API, types.FEATURE_MAIL, types.FEATURE_XBAN, types.FEATURE_MODMANAGEMENT,
+	for _, f := range []types.FeatureName{types.FEATURE_API, types.FEATURE_MCP, types.FEATURE_MAIL, types.FEATURE_XBAN, types.FEATURE_MODMANAGEMENT,
 		types.FEATURE_LUANTI_CONFIG, types.FEATURE_SHELL, "chat"} {
 		assert.NoError(t, app.Repos.FeatureRepository.Set(&types.Feature{Name: f, Enabled: true}))
 	}
