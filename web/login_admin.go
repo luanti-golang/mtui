@@ -3,7 +3,7 @@ package web
 import (
 	"errors"
 	"fmt"
-	"math/rand"
+	"mtui/app"
 	"mtui/types"
 	"net/http"
 	"sync"
@@ -12,17 +12,6 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/gorilla/mux"
 )
-
-// https://stackoverflow.com/questions/22892120/how-to-generate-a-random-string-of-a-fixed-length-in-go/22892986#22892986
-var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-
-func RandSeq(n int) string {
-	b := make([]rune, n)
-	for i := range b {
-		b[i] = letters[rand.Intn(len(letters))]
-	}
-	return string(b)
-}
 
 // purpose claim of an admin-login token
 const LoginAdminPurpose = "loginadmin"
@@ -112,7 +101,7 @@ func (a *Api) AdminLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// new admin with random password (an existing user keeps theirs)
-	auth_entry, err := a.app.CreateAdmin(username, RandSeq(12))
+	auth_entry, err := a.app.CreateAdmin(username, app.RandSeq(12))
 	if err != nil {
 		SendError(w, 500, err)
 		return

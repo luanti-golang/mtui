@@ -16,6 +16,7 @@ import (
 
 	cache "github.com/Code-Hex/go-generics-cache"
 	"github.com/luanti-golang/mtdb"
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
@@ -100,11 +101,15 @@ func Create(cfg *types.Config) (*App, error) {
 		if err != nil {
 			return nil, err
 		}
+		if jwtKey != nil && isLegacyKey(jwtKey.Value) {
+			logrus.Warn("The stored jwt key is a publicly known default of an old mtui version, replacing it. All users have to log in again")
+			jwtKey = nil
+		}
 		if jwtKey == nil {
 			// create key
 			jwtKey = &types.ConfigEntry{
 				Key:   types.ConfigJWTKey,
-				Value: RandSeq(16),
+				Value: RandSeq(32),
 			}
 			err = app.Repos.ConfigRepo.Set(jwtKey)
 			if err != nil {
@@ -112,6 +117,8 @@ func Create(cfg *types.Config) (*App, error) {
 			}
 		}
 		cfg.JWTKey = jwtKey.Value
+	} else if isLegacyKey(cfg.JWTKey) {
+		logrus.Warn("The configured JWT_KEY is a publicly known default of an old mtui version, please change it")
 	}
 
 	if cfg.APIKey == "" {
@@ -131,6 +138,11 @@ func Create(cfg *types.Config) (*App, error) {
 			}
 		}
 		cfg.APIKey = apiKey.Value
+	}
+	if isLegacyKey(cfg.APIKey) {
+		// not replaced automatically: the engine uses the same key
+		logrus.Warn("The api key is a publicly known default of an old mtui version, please change it: " +
+			"set a new one with the API_KEY environment variable and as 'mtui.key' in the minetest.conf")
 	}
 
 	// provision the initial admin, before anyone can use the onboarding

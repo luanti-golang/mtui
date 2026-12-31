@@ -1,9 +1,7 @@
 package app
 
 import (
-	"crypto/rand"
 	"fmt"
-	"math/big"
 	"mtui/types"
 
 	dbauth "github.com/luanti-golang/mtdb/auth"
@@ -21,10 +19,7 @@ func (a *App) ProvisionAdmin(username, password string) error {
 	}
 
 	if password == "" {
-		password, err = randomPassword(24)
-		if err != nil {
-			return err
-		}
+		password = RandSeq(24)
 	}
 
 	// CreateAdmin keeps the password of an existing user and only adds privileges
@@ -41,17 +36,4 @@ func (a *App) ProvisionAdmin(username, password string) error {
 		}, nil)
 	}
 	return nil
-}
-
-func randomPassword(n int) (string, error) {
-	b := make([]rune, n)
-	max := big.NewInt(int64(len(letters)))
-	for i := range b {
-		idx, err := rand.Int(rand.Reader, max)
-		if err != nil {
-			return "", fmt.Errorf("could not generate password: %v", err)
-		}
-		b[i] = letters[idx.Int64()]
-	}
-	return string(b), nil
 }
